@@ -18,6 +18,7 @@ python3 sc_lite.py
 GitHub Pages не подходит: сайту нужен Python-бэкенд `/api/*` (SoundCloud API не отдаёт CORS для браузера).
 Загрузите репозиторий на GitHub и подключите его к хостингу с поддержкой Python/Docker:
 
+- **Amvera (русский хостинг)**: подключить GitHub-репозиторий или загрузить файлы, сборка через `Dockerfile`, порт 8080 (используется `amvera.yml`).
 - **Koyeb / Railway**: подключить GitHub-репозиторий, тип сборки Docker (используется `Dockerfile`) или команда запуска `python3 sc_lite.py`.
 - **Render**: New → Blueprint, используется `render.yaml`.
 - **Любой VPS**: `PORT=8080 python3 sc_lite.py`.
