@@ -358,7 +358,15 @@ def api_stream(transcoding_url):
 
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-INDEX = os.path.join(ROOT, "static", "index.html")
+STATIC_DIR = os.path.join(ROOT, "static")
+
+
+def find_index():
+    # Поддерживаем оба варианта: static/index.html и index.html в корне
+    for p in (os.path.join(STATIC_DIR, "index.html"), os.path.join(ROOT, "index.html")):
+        if os.path.isfile(p):
+            return p
+    return os.path.join(STATIC_DIR, "index.html")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -383,22 +391,24 @@ class Handler(BaseHTTPRequestHandler):
         qs = parse_qs(u.query)
         try:
             if path in ("/", "/index.html"):
-                with open(INDEX, "rb") as f:
+                with open(find_index(), "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
                 return
-            # serve static files (manifest, icons)
+            # serve static files (manifest, icons, charts)
             if path.startswith("/static/"):
-                local = os.path.normpath(os.path.join(ROOT, path.lstrip("/")))
-                if local.startswith(os.path.join(ROOT, "static")) and os.path.isfile(local):
-                    ctype = "application/octet-stream"
-                    if local.endswith(".svg"): ctype = "image/svg+xml"
-                    elif local.endswith(".webmanifest"): ctype = "application/manifest+json"
-                    elif local.endswith(".png"): ctype = "image/png"
-                    elif local.endswith(".css"): ctype = "text/css; charset=utf-8"
-                    elif local.endswith(".js"): ctype = "application/javascript; charset=utf-8"
-                    with open(local, "rb") as f:
-                        self._send(200, f.read(), ctype)
-                    return
+                rel = path[len("/static/"):]
+                for base in (STATIC_DIR, ROOT):
+                    local = os.path.normpath(os.path.join(base, rel))
+                    if local.startswith(base + os.sep) and os.path.isfile(local):
+                        ctype = "application/octet-stream"
+                        if local.endswith(".svg"): ctype = "image/svg+xml"
+                        elif local.endswith(".webmanifest"): ctype = "application/manifest+json"
+                        elif local.endswith(".png"): ctype = "image/png"
+                        elif local.endswith(".css"): ctype = "text/css; charset=utf-8"
+                        elif local.endswith(".js"): ctype = "application/javascript; charset=utf-8"
+                        with open(local, "rb") as f:
+                            self._send(200, f.read(), ctype)
+                        return
             if path == "/api/health":
                 self._json(200, {"ok": True})
                 return
