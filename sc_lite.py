@@ -13,7 +13,8 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 _PORT_ENV = os.environ.get("PORT")
-BIND = os.environ.get("SC_LITE_BIND") or (f"0.0.0.0:{_PORT_ENV}" if _PORT_ENV else "127.0.0.1:8080")
+_CLOUD = bool(_PORT_ENV or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("RENDER") or os.environ.get("KOYEB_SERVICE_NAME") or os.environ.get("DYNO"))
+BIND = os.environ.get("SC_LITE_BIND") or (f"{'0.0.0.0' if _CLOUD else '127.0.0.1'}:{_PORT_ENV or '8080'}")
 SC_WEB = "https://soundcloud.com"
 SC_API = "https://api-v2.soundcloud.com"
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
